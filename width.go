@@ -68,9 +68,6 @@ func getPrefixGlyphs(s []rune, num int) []rune {
 			n++
 		}
 	}
-	for p < len(s) && unicode.IsOneOf(zeroWidth, s[p]) {
-		p++
-	}
 	return s[:p]
 }
 
