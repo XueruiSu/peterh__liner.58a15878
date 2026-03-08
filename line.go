@@ -287,25 +287,37 @@ func (s *State) circularTabs(items []string) func(tabDirection) (string, error) 
 }
 
 func calculateColumns(screenWidth int, items []string) (numColumns, numRows, maxWidth int) {
+	// Find the maximum width of all items
+	maxWidth = 0
 	for _, item := range items {
-		if len(item) >= screenWidth {
-			return 1, len(items), screenWidth - 1
-		}
-		if len(item) >= maxWidth {
-			maxWidth = len(item) + 1
+		itemLen := utf8.RuneCountInString(item)
+		if itemLen > maxWidth {
+			maxWidth = itemLen
 		}
 	}
-
+	
+	// Add spacing between columns (2 spaces)
+	maxWidth += 2
+	
+	// If a single item is too wide, fall back to single column
+	if maxWidth >= screenWidth {
+		numColumns = 1
+		numRows = len(items)
+		return
+	}
+	
+	// Calculate how many columns fit in the screen width
 	numColumns = screenWidth / maxWidth
-	numRows = len(items) / numColumns
-	if len(items)%numColumns > 0 {
-		numRows++
+	if numColumns < 1 {
+		numColumns = 1
 	}
-
-	if len(items) <= numColumns {
-		maxWidth = 0
+	
+	// Calculate the number of rows needed
+	numRows = (len(items) + numColumns - 1) / numColumns
+	if numRows < 1 {
+		numRows = 1
 	}
-
+	
 	return
 }
 
